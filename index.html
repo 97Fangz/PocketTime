@@ -629,6 +629,8 @@ body.dragging { cursor: grabbing; user-select: none; -webkit-user-select: none; 
 .pbars i.hot { background: #ffd36b; }
 .psub { color: var(--ink2); font-size: 0.82rem; line-height: 1.4; }
 .stat.pin .nx.attn { white-space: nowrap; }
+body.nopulse #pulse, body.nopulse #pulseBtn { display: none !important; }
+.pmquick { display: flex; flex-wrap: wrap; gap: .4rem; }
 </style>
 </head>
 <body>
@@ -772,16 +774,20 @@ body.dragging { cursor: grabbing; user-select: none; -webkit-user-select: none; 
   <h2>Portals</h2>
   <p class="sub">Paste a link anywhere on the dashboard to add a portal. Drag icons on the line or the rail to arrange them.</p>
   <div id="pmList"></div>
+  <div class="mh">Tap to add</div>
+  <div class="pmquick" id="pmQuick"></div>
   <div class="mh" id="pmHead">Add a portal</div>
   <div class="pmurl"><input type="text" id="pmUrl" maxlength="400" autocomplete="off" spellcheck="false" placeholder="Paste a link and everything fills in" aria-label="Web address"><button type="button" class="btn alt" id="pmPaste">Paste</button></div>
   <div class="pmprev" id="pmPrev" hidden></div>
   <input type="text" id="pmName" maxlength="24" autocomplete="off" placeholder="Name">
+  <details id="pmMore"><summary class="sub">More options (icon, colour, pin)</summary>
   <input type="text" id="pmDesc" maxlength="90" autocomplete="off" placeholder="What it leads to (shown on hover)">
   <input type="text" id="pmIcon" maxlength="12" autocomplete="off" placeholder="Custom icon: a letter or emoji (optional)">
   <input type="hidden" id="pmColor">
   <div class="pmcols" id="pmCols" role="group" aria-label="Colour"></div>
   <label class="pmchk"><input type="checkbox" id="pmPin"> Pin to the top right</label>
   <label class="pmchk"><input type="checkbox" id="pmEmbed"> Open inside this dashboard (for your own apps)</label>
+  </details>
   <p class="err" id="pmErr" role="alert"></p>
   <div class="links"><button type="button" class="btn" id="pmSave">Add</button><button type="button" class="btn alt" id="pmCancel" hidden>Cancel</button><button type="button" class="btn alt" id="pmRestore">Restore starter portals</button></div>
 </div>
@@ -789,7 +795,7 @@ body.dragging { cursor: grabbing; user-select: none; -webkit-user-select: none; 
 <div class="panel left sketch" id="sketchPanel" hidden>
   <h2>Sketch</h2>
   <div class="skbar">
-    <button type="button" class="skb on" data-t="pen">Pen</button><button type="button" class="skb" data-t="erase">Erase</button>
+    <button type="button" class="skb on" data-t="pen">Pen</button><button type="button" class="skb" data-t="line">Remove a line</button><button type="button" class="skb" data-t="erase">Rub out part</button>
     <button type="button" class="skc on" data-c="#ffffff" aria-label="White"></button><button type="button" class="skc" data-c="#5cd6ff" aria-label="Cyan"></button><button type="button" class="skc" data-c="#ff7aa8" aria-label="Pink"></button><button type="button" class="skc" data-c="#ffd36b" aria-label="Amber"></button><button type="button" class="skc" data-c="#7be0a8" aria-label="Green"></button>
     <input type="range" id="skSize" min="1" max="12" value="3" aria-label="Pen size">
     <button type="button" class="skb" id="skUndo">Undo</button><button type="button" class="skb" id="skClear">Clear</button><button type="button" class="skb" id="skGuide">Layout guide</button><button type="button" class="skb" id="skDl">Save PNG</button>
@@ -815,7 +821,7 @@ body.dragging { cursor: grabbing; user-select: none; -webkit-user-select: none; 
   <div class="pcard"><div class="pcl">Today is for</div><input type="text" id="pIntent" maxlength="90" autocomplete="off" placeholder="One thing that would make today count"></div>
   <div class="pcard"><div class="pcl">How are you, really?</div>
     <div class="pmood" id="pMood" role="group" aria-label="Mood"><button type="button" data-m="1" aria-label="Low">&#128542;</button><button type="button" data-m="2" aria-label="Heavy">&#128533;</button><button type="button" data-m="3" aria-label="Okay">&#128528;</button><button type="button" data-m="4" aria-label="Good">&#128578;</button><button type="button" data-m="5" aria-label="Great">&#128516;</button></div>
-    <input type="text" id="pNote" maxlength="140" autocomplete="off" placeholder="One line about today (optional)"></div>
+    <input type="text" id="pDayNote" maxlength="140" autocomplete="off" placeholder="One line about today (optional)"></div>
   <div class="pcard"><div class="pcl">Showing up, last 14 days</div><div class="pheat" id="pHeat"></div><div class="psub" id="pStreak"></div></div>
   <div class="pcard"><div class="pcl">Your rhythm</div><div class="pbars" id="pBars"></div><div class="psub" id="pRhythm"></div></div>
 </div>
@@ -863,6 +869,7 @@ body.dragging { cursor: grabbing; user-select: none; -webkit-user-select: none; 
   <p class="sub prev" id="pPrev" aria-live="polite"></p>
   <p class="err" id="pErr" role="alert"></p>
   <button type="button" class="btn" id="pAdd">Pin it</button>
+  <button type="button" class="btn alt" id="pAddG">Pin and add to Google Calendar</button>
 </div>
 
 <div class="panel right" id="pinDetail" hidden>
@@ -877,7 +884,6 @@ body.dragging { cursor: grabbing; user-select: none; -webkit-user-select: none; 
   <p class="sub" id="calLbl">Add to calendar</p>
   <div class="links" id="calManual">
     <a class="btn alt" id="gcal" target="_blank" rel="noopener">Google</a>
-    <a class="btn alt" id="ocal" target="_blank" rel="noopener">Outlook</a>
     <a class="btn alt" id="ics">.ics file</a>
   </div>
   <div id="calAuto" class="stackf" hidden>
@@ -1003,11 +1009,14 @@ body.dragging { cursor: grabbing; user-select: none; -webkit-user-select: none; 
       <li>Pins count down to your dates. The wallpaper changes every day.</li>
     </ul>
     <button type="button" class="btn" id="wGo">Get started</button>
+    <button type="button" class="btn alt" id="wRestore">Restore my backup</button>
   </div>
 </div>
 
 <div class="panel bl" id="setPanel" hidden>
   <h2>Settings</h2>
+  <div class="mh">Bring in your data</div>
+  <div class="links"><button type="button" class="btn" id="bkTop">Restore from my backup file</button></div>
   <div class="mh">Wallpaper</div>
   <div class="menu">
     <button type="button" id="wNext">Next scene</button>
@@ -1021,14 +1030,15 @@ body.dragging { cursor: grabbing; user-select: none; -webkit-user-select: none; 
   <p class="err" id="wMsg" role="alert"></p>
   <div class="mh">Backup and recovery</div>
   <p class="sub" id="bkStat"></p>
-  <div class="links"><button type="button" class="btn" id="bkSet">Choose a backup file</button><button type="button" class="btn" id="bkRe" hidden>Reconnect</button><button type="button" class="btn alt" id="bkOff" hidden>Turn off</button></div>
-  <p class="sub">Pick a file inside your Google Drive, OneDrive or Dropbox folder, and it also backs up to the cloud.</p>
+  <div class="links"><button type="button" class="btn" id="bkSet">Save backups to a new file</button><button type="button" class="btn" id="bkRe" hidden>Reconnect</button><button type="button" class="btn alt" id="bkOff" hidden>Turn off</button></div>
+  <p class="sub">This writes over whatever file you pick, so never pick your old backup here. Pick a new name inside your Google Drive, OneDrive or Dropbox folder, and it also backs up to the cloud.</p>
   <div class="links"><button type="button" class="btn alt" id="bkDl">Download backup now</button><button type="button" class="btn alt" id="bkPick">Restore from a file</button></div>
-  <input type="file" id="bkFile" accept=".json,application/json" hidden>
+  <input type="file" id="bkFile" hidden>
   <div class="bkask" id="bkAsk" hidden><p class="sub" id="bkAskTxt"></p><div class="links"><button type="button" class="btn" id="bkMerge">Add what is missing</button><button type="button" class="btn danger" id="bkReplace">Replace everything here</button><button type="button" class="btn alt" id="bkCancel">Cancel</button></div></div>
   <span class="sub" id="snapLbl" hidden>Automatic safety copies on this browser</span>
   <div class="chips" id="snapList"></div>
   <p class="sub" id="whereBox"></p>
+  <label class="pmchk"><input type="checkbox" id="showPulse"> Show Pulse</label>
   <div class="mh">Alerts and timeline</div>
   <p class="sub" id="alHint"></p>
   <div class="links"><button type="button" class="btn alt" id="alBtn">Turn on desktop alerts</button><button type="button" class="btn alt" id="hzBtn"></button></div>
@@ -1046,8 +1056,9 @@ body.dragging { cursor: grabbing; user-select: none; -webkit-user-select: none; 
   <ul class="news" id="newsList"></ul>
   <div class="mh">Shortcuts</div>
   <p class="sub kbd"><b>Ctrl K</b> command bar &nbsp; <b>N</b> new note &nbsp; <b>T</b> tasks &nbsp; <b>F</b> focus &nbsp; <b>H</b> habits &nbsp; <b>P</b> add pin &nbsp; <b>/</b> search &nbsp; <b>Esc</b> close</p>
-  <div class="mh">Your data</div>
-  <div class="links">
+  <div class="mh">Duplicates</div>
+  <div class="links"><button type="button" class="btn alt" id="dDupe">Back up, then remove duplicates</button></div>
+  <div class="links" hidden>
     <button type="button" class="btn alt" id="dCopy">Copy my data</button>
     <button type="button" class="btn alt" id="dLoadBtn">Load data</button>
   </div>
@@ -1304,11 +1315,11 @@ body.dragging { cursor: grabbing; user-select: none; -webkit-user-select: none; 
   });
 
   /* ---------- more daily scenes ---------- */
-  function stars(c, w, h, r, count, maxY) { for (var i = 0; i < count; i++) { c.fillStyle = "rgba(255,255,255," + (0.25 + r() * 0.75) + ")"; c.beginPath(); c.arc(r() * w, r() * h * maxY, 0.3 + r() * 1.1, 0, 7); c.fill(); } }
+  function skyStars(c, w, h, r, count, maxY) { for (var i = 0; i < count; i++) { c.fillStyle = "rgba(255,255,255," + (0.25 + r() * 0.75) + ")"; c.beginPath(); c.arc(r() * w, r() * h * maxY, 0.3 + r() * 1.1, 0, 7); c.fill(); } }
   function aurora(c, w, h, r) {
     var n = mkNoise(r), i, b;
     var sky = c.createLinearGradient(0, 0, 0, h); sky.addColorStop(0, "#04070f"); sky.addColorStop(0.7, "#0a1c2c"); sky.addColorStop(1, "#12303f");
-    c.fillStyle = sky; c.fillRect(0, 0, w, h); stars(c, w, h, r, 320, 0.7);
+    c.fillStyle = sky; c.fillRect(0, 0, w, h); skyStars(c, w, h, r, 320, 0.7);
     var h0 = 120 + r() * 40;
     for (b = 0; b < 4; b++) {
       var y0 = h * (0.26 + b * 0.05), hue = h0 + b * 28 + r() * 10;
@@ -1373,7 +1384,7 @@ body.dragging { cursor: grabbing; user-select: none; -webkit-user-select: none; 
   function canyon(c, w, h, r) {
     var n = mkNoise(r), L, x, hy = h * 0.62, sx = w * (0.2 + r() * 0.6);
     var sky = c.createLinearGradient(0, 0, 0, hy); sky.addColorStop(0, "#241a4a"); sky.addColorStop(0.55, "#a8486a"); sky.addColorStop(1, "#f5a05c");
-    c.fillStyle = sky; c.fillRect(0, 0, w, h); stars(c, w, h, r, 120, 0.3);
+    c.fillStyle = sky; c.fillRect(0, 0, w, h); skyStars(c, w, h, r, 120, 0.3);
     var gl = c.createRadialGradient(sx, hy, 0, sx, hy, h * 0.55); gl.addColorStop(0, "rgba(255,210,150,0.7)"); gl.addColorStop(1, "rgba(255,210,150,0)"); c.fillStyle = gl; c.fillRect(0, 0, w, h);
     for (L = 0; L < 4; L++) {
       var t = L / 3, base = hy + t * h * 0.16, amp = h * (0.16 + t * 0.06);
@@ -1388,7 +1399,7 @@ body.dragging { cursor: grabbing; user-select: none; -webkit-user-select: none; 
       var x = r() * w, y = r() * h * 0.7, rad = h * (0.25 + r() * 0.35), g = c.createRadialGradient(x, y, 0, x, y, rad), hue = 230 + r() * 100;
       g.addColorStop(0, hsl(hue, 70, 50, 0.22)); g.addColorStop(1, hsl(hue, 70, 50, 0)); c.fillStyle = g; c.fillRect(0, 0, w, h);
     }
-    stars(c, w, h, r, 520, 1);
+    skyStars(c, w, h, r, 520, 1);
     var cx = w * (0.25 + r() * 0.5), R = h * 1.5, cy = h * 0.98 + R * 0.55 * 1, ah = 200 + r() * 40;
     var at = c.createRadialGradient(cx, cy, R * 0.99, cx, cy, R * 1.07); at.addColorStop(0, hsl(ah, 90, 65, 0.7)); at.addColorStop(1, hsl(ah, 90, 55, 0));
     c.fillStyle = at; c.fillRect(0, 0, w, h);
@@ -1403,16 +1414,6 @@ body.dragging { cursor: grabbing; user-select: none; -webkit-user-select: none; 
   var CATS = [["fees", "Fees & goals", "#e07a5f"], ["save", "Savings", "#1f9d63"], ["food", "Food & transport", "#d9922b"], ["daily", "Daily needs", "#c98bb9"], ["invest", "Invest", "#4a7fd1"], ["bills", "Bills", "#8a7fb8"], ["fun", "Fun & other", "#5fb3a5"]];
   var mAuto = "";
   function mTry(k) { try { var r = localStorage.getItem(k); if (!r || r.charAt(0) !== "{") return null; var o = JSON.parse(r); return o && (o.plan || Array.isArray(o.exp)) ? o : null; } catch (e) { return null; } }
-  function readMoney() {
-    var k = S.mkey || "mt2"; M = mTry(k); mAuto = "";
-    if (M || S.mkey) return;
-    try {
-      for (var i = 0; i < localStorage.length; i++) {
-        var kk = localStorage.key(i); if (kk === KEY || kk === WPKEY || kk === "mt2" || kk === SNAPK) continue;
-        var o = mTry(kk); if (o) { M = o; mAuto = kk; return; }
-      }
-    } catch (e) {}
-  }
   function esc(x) { return String(x == null ? "" : x).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function msum(a, k) { return a.reduce(function (t, x) { return t + (+x[k || "a"] || 0); }, 0); }
   function kes(n) { return Math.round(+n || 0).toLocaleString("en-US"); }
@@ -1550,8 +1551,12 @@ body.dragging { cursor: grabbing; user-select: none; -webkit-user-select: none; 
     if (r.status === 401) { tok = null; throw new Error("Sign-in expired. Tap Sync to sign in again."); }
     return r;
   }
+  function fullNote(p) {
+    var td = (p.td || []).map(function (x) { return (x.d ? "[x] " : "[ ] ") + x.t; }).join("\n");
+    return [p.n || "", td ? "To-dos:\n" + td : ""].filter(Boolean).join("\n\n");
+  }
   function evBody(p) {
-    var o = { summary: p.t, description: p.n || "", reminders: { useDefault: false, overrides: (p.rem || []).map(function (m) { return { method: "popup", minutes: m }; }) } };
+    var o = { summary: p.t, description: fullNote(p), reminders: { useDefault: false, overrides: (p.rem || []).map(function (m) { return { method: "popup", minutes: m }; }) } };
     if (!p.len || p.len === "h") {
       o.start = { dateTime: new Date(p.ts).toISOString(), timeZone: LOCAL };
       o.end = { dateTime: new Date(p.ts + 36e5).toISOString(), timeZone: LOCAL };
@@ -1714,7 +1719,7 @@ body.dragging { cursor: grabbing; user-select: none; -webkit-user-select: none; 
   }
   function showDetail(p) {
     var lk = !!p.linked, q = encodeURIComponent, g, o, ics, end = p.ts + 36e5, col = colorOf(p), fr = fracOf(p);
-    var note = lk ? p.note : (p.n || ""), all = isAll(p), d0 = pinDay(p), nd = pinDays(p);
+    var note = lk ? p.note : (p.n || ""), full = lk ? p.note : fullNote(p), all = isAll(p), d0 = pinDay(p), nd = pinDays(p);
     $("dTitle").textContent = p.t;
     $("dWhen").textContent = lk ? fdateLong(p.date) : pinWhen(p, true) + (p.rep ? " · repeats " + repText(p) : "");
     $("dNote").hidden = !note; $("dNote").textContent = lk ? "From your Money Tracker · " + note : note;
@@ -1726,7 +1731,8 @@ body.dragging { cursor: grabbing; user-select: none; -webkit-user-select: none; 
     $("dCap").textContent = pastNow ? "This date has passed." + (openTd(p) ? " " + openTd(p) + " to-do" + (openTd(p) > 1 ? "s" : "") + " still open." : "") : lk ? Math.round(fr * 100) + "% of the last 14 days is over" : "Pinned " + fdateShort(ymd(new Date(p.c || +p.id || p.ts))) + " · " + Math.round(fr * 100) + "% of the wait is over";
     var rsw = $("dRes"); rsw.textContent = ""; if (!lk) { var rl = document.createElement("div"); rl.className = "sub"; rl.textContent = pastNow ? "Not done? Move it:" : "Move it:"; rsw.appendChild(rl); rsw.appendChild(reschedChips(p, function () { showDetail(p); })); }
     $("dDel").hidden = lk; $("dEdit").hidden = lk; $("dSkip").hidden = lk || !p.rep; $("dSkip").setAttribute("data-id", p.id);
-    var det = note ? "&details=" + q(note) : "", obody = note ? "&body=" + q(note) : "";
+    var det = full ? "&details=" + q(full) : "";
+    if (!lk && p.rep && RR[p.rep]) det += "&recur=" + q("RRULE:" + RR[p.rep]);
     if (all) {
       var a = d0.replace(/-/g, ""), nx = addDays(d0, nd), b = nx.replace(/-/g, "");
       g = a + "/" + b;
@@ -1738,38 +1744,12 @@ body.dragging { cursor: grabbing; user-select: none; -webkit-user-select: none; 
       ics = "DTSTART:" + z(p.ts) + "\r\nDTEND:" + z(end);
     }
     $("gcal").href = "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + q(p.t) + "&dates=" + g + det;
-    $("ocal").href = "https://outlook.live.com/calendar/0/deeplink/compose?path=%2Fcalendar%2Faction%2Fcompose&rru=addevent&subject=" + q(p.t) + o + obody;
-    var body = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Pocket Time//EN\r\nBEGIN:VEVENT\r\nUID:" + p.id + "@pocket-time\r\nDTSTAMP:" + z(Date.now()) + "\r\n" + ics + "\r\nSUMMARY:" + icsEsc(p.t) + "\r\n" + (note ? "DESCRIPTION:" + icsEsc(note) + "\r\n" : "") + "END:VEVENT\r\nEND:VCALENDAR\r\n";
+    var body = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Pocket Time//EN\r\nBEGIN:VEVENT\r\nUID:" + p.id + "@pocket-time\r\nDTSTAMP:" + z(Date.now()) + "\r\n" + ics + "\r\nSUMMARY:" + icsEsc(p.t) + "\r\n" + (full ? "DESCRIPTION:" + icsEsc(full) + "\r\n" : "") + "END:VEVENT\r\nEND:VCALENDAR\r\n";
     $("ics").href = "data:text/calendar;charset=utf-8," + q(body);
     $("ics").download = (p.t.replace(/[^\w]+/g, "-").replace(/^-|-$/g, "").toLowerCase() || "pin") + ".ics";
     $("dDel").setAttribute("data-id", p.id); $("dEdit").setAttribute("data-id", p.id); $("calRetry").setAttribute("data-id", p.id);
     closeAll(); $("pinDetail").hidden = false;
     calUI(p);
-  }
-  function renderPins() {
-    rollPins();
-    var host = $("pins"), now = Date.now();
-    var all = S.pins.concat(linkedPins());
-    var up = all.filter(function (p) { return p.ts > now - 60000; }).sort(function (a, b) { return a.ts - b.ts; });
-    var past = all.filter(function (p) { return p.ts <= now - 60000; }).sort(function (a, b) { return b.ts - a.ts; });
-    host.textContent = "";
-    up.concat(past).forEach(function (p, idx) {
-      var isPast = p.ts <= now - 60000, col = colorOf(p);
-      var b = document.createElement("button"); b.type = "button"; b.className = "stat pin" + (p.linked ? " linked" : "") + (isPast ? " past" : "") + (!isPast && idx === 0 ? " next" : "") + (!isPast && p.ts - now < 864e5 ? " urgent" : "") + (!isPast && p.ts - now < 36e5 ? " hot" : ""); b.style.setProperty("--c", col); b.setAttribute("data-panel", "pinDetail");
-      b.title = p.t + " · " + (p.linked ? fdateLong(p.date) + " · " + p.note : pinWhen(p, true));
-      var v = document.createElement("div"); v.className = "v"; v.textContent = p.linked ? lval(p) : remain(p.ts); v.style.color = col;
-      var l = document.createElement("span"); l.className = "l"; l.textContent = p.t + (p.amt ? " · " + p.amt : "") + (p.rep ? " ↻" : "");
-      var d = document.createElement("span"); d.className = "d"; d.textContent = p.linked ? fdateShort(p.date) : pinWhen(p, false);
-      var tr = document.createElement("div"); tr.className = "trk"; tr.setAttribute("aria-hidden", "true");
-      var bar = document.createElement("i"); bar.style.width = (fracOf(p) * 100) + "%"; bar.style.background = col; tr.appendChild(bar);
-      b.appendChild(v); b.appendChild(l); b.appendChild(d); b.appendChild(tr);
-      if (!isPast && idx === 0) { var nx = document.createElement("span"); nx.className = "nx"; nx.textContent = "NEXT"; b.insertBefore(nx, b.firstChild); }
-      b.addEventListener("click", function () {
-        if (!$("pinDetail").hidden && $("dDel").getAttribute("data-id") === p.id) closeAll(); else showDetail(p);
-      });
-      host.appendChild(b);
-    });
-    renderHorizon();
   }
 
   /* ---------- pin form: quick day, time, length, reminders ---------- */
@@ -2597,7 +2577,6 @@ body.dragging { cursor: grabbing; user-select: none; -webkit-user-select: none; 
   }
 
   var HZ_REP = { daily: "Daily", weekdays: "Weekdays", weekly: "Weekly", monthly: "Monthly", yearly: "Yearly" };
-  function hzChip(txt, cls) { var c = hzMk("span", "hzc-chip" + (cls ? " " + cls : ""), txt); return c; }
   function hzTdStat(p) { var td = p.td || [], d = td.filter(function (x) { return x.d; }).length; return { n: td.length, d: d }; }
   function hzChips(o) {
     var p = o.p, E = HZ.el, dt = new Date(p.ts), st = hzTdStat(p);
@@ -2613,7 +2592,7 @@ body.dragging { cursor: grabbing; user-select: none; -webkit-user-select: none; 
     if (p.linked) { box.hidden = true; return; }
     box.hidden = false;
     var td = p.td || [], list = hzMk("div", "hzc-tl");
-    function changed() { save(); renderPins(); hzTodos(o); hzChips(o); hzActs(o); var tile = document.querySelector('[data-pid="' + String(p.id).replace(/"/g, "") + '"]'); if (tile) tile.classList.add("hzlink"); }
+    function changed() { if (!o.p.linked) { o.p.dirty = true; kick(); } save(); renderPins(); hzTodos(o); hzChips(o); hzActs(o); var tile = document.querySelector('[data-pid="' + String(p.id).replace(/"/g, "") + '"]'); if (tile) tile.classList.add("hzlink"); }
     td.forEach(function (t, i) {
       var row = hzMk("div", "hzc-ti" + (t.d ? " done" : "")), ck = hzMk("button", "hzc-ck"), lab = hzMk("span", "hzc-tt", t.t), rm = hzMk("button", "hzc-tx", "\u00d7");
       ck.type = rm.type = "button"; ck.setAttribute("role", "checkbox"); ck.setAttribute("aria-checked", t.d ? "true" : "false"); ck.setAttribute("aria-label", t.t);
@@ -3106,14 +3085,6 @@ body.dragging { cursor: grabbing; user-select: none; -webkit-user-select: none; 
     } catch (e) {}
     return out;
   }
-  function srcUI() {
-    var sel = $("mKey"), ks = jsonKeys(); sel.textContent = "";
-    var a = document.createElement("option"); a.value = ""; a.textContent = "Automatic"; sel.appendChild(a);
-    ks.forEach(function (x) { var o = document.createElement("option"); o.value = x.k; o.textContent = x.k + (x.ok ? "" : " (other layout)"); sel.appendChild(o); });
-    if (S.mkey && !ks.some(function (x) { return x.k === S.mkey; })) { var o2 = document.createElement("option"); o2.value = S.mkey; o2.textContent = S.mkey + " (not found)"; sel.appendChild(o2); }
-    sel.value = S.mkey || "";
-    $("mSrcNote").textContent = M ? "Reading “" + (S.mkey || mAuto || "mt2") + "”." : "No tracker data found in this browser. If your tracker saves under another name, pick it here.";
-  }
   $("mKey").addEventListener("change", function () { S.mkey = this.value; save(); readMoney(); renderMoney(); renderPins(); });
   function spendDay(s) {
     return msum((M.exp || []).filter(function (e) { return e.d === s && isEnv(e.c) && !isP(e); }));
@@ -3435,7 +3406,7 @@ body.dragging { cursor: grabbing; user-select: none; -webkit-user-select: none; 
   }
   async function chooseBackup() {
     try {
-      var h = await window.showSaveFilePicker({ suggestedName: "PocketTime-backup.json", types: [{ description: "PocketTime backup", accept: { "application/json": [".json"] } }] });
+      var h = await window.showSaveFilePicker({ suggestedName: "PocketTime-autosave-" + ymd(new Date()) + ".json", types: [{ description: "PocketTime backup", accept: { "application/json": [".json"] } }] });
       bkH = h; try { await kvSet("bh", h); } catch (e) {} S.bk = { name: h.name, at: 0 }; save(); await writeBackup(); toast("Backup is on: " + h.name, 4000);
     } catch (e) { if (!e || e.name !== "AbortError") toast("Could not set up the backup."); }
   }
@@ -4058,21 +4029,54 @@ body.dragging { cursor: grabbing; user-select: none; -webkit-user-select: none; 
   /* ===== sketch: draw how you want it to look ===== */
   var skCv = $("skCv"), sk = skCv.getContext("2d"), skTool = "pen", skCol = "#ffffff", skDown = false, skHist = [], skLast = null;
   if (!S.sketch || typeof S.sketch !== "object") S.sketch = { img: "", note: "" };
-  function skLoad() { sk.clearRect(0, 0, skCv.width, skCv.height); if (!S.sketch.img) return; var im = new Image(); im.onload = function () { sk.globalCompositeOperation = "source-over"; sk.drawImage(im, 0, 0, skCv.width, skCv.height); }; im.src = S.sketch.img; }
-  function skSave() { try { S.sketch.img = skCv.toDataURL("image/png"); save(); } catch (e) {} }
+  var skBase = null;
+  function skStrokes() { return S.sketch.strokes || (S.sketch.strokes = []); }
+  function skDraw(k) {
+    sk.globalCompositeOperation = k.e ? "destination-out" : "source-over"; sk.strokeStyle = k.c; sk.lineWidth = k.w; sk.lineCap = sk.lineJoin = "round";
+    sk.beginPath(); sk.moveTo(k.p[0][0], k.p[0][1]); k.p.forEach(function (q) { sk.lineTo(q[0] + 0.01, q[1]); }); sk.stroke();
+  }
+  function skPaint() {
+    sk.globalCompositeOperation = "source-over"; sk.clearRect(0, 0, skCv.width, skCv.height);
+    if (skBase) sk.drawImage(skBase, 0, 0, skCv.width, skCv.height);
+    skStrokes().forEach(skDraw);
+  }
+  function skLoad() {
+    skBase = null; skPaint(); if (!S.sketch.img) return;
+    var im = new Image(); im.onload = function () { skBase = im; skPaint(); }; im.src = S.sketch.img;
+  }
+  function skState() { return JSON.stringify({ i: S.sketch.img || "", s: skStrokes() }); }
+  function skNear(k, x, y) {
+    var max = k.w / 2 + 10;
+    return k.p.some(function (a, i) {
+      var b = k.p[i + 1] || a, dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy || 1)));
+      return Math.hypot(x - a[0] - t * dx, y - a[1] - t * dy) <= max;
+    });
+  }
+  function skRemoveAt(p) {
+    var l = skStrokes();
+    for (var i = l.length - 1; i >= 0; i--) if (!l[i].e && skNear(l[i], p.x, p.y)) { l.splice(i, 1); skPaint(); return; }
+  }
   function skPos(e) { var r = skCv.getBoundingClientRect(); return { x: (e.clientX - r.left) * skCv.width / r.width, y: (e.clientY - r.top) * skCv.height / r.height }; }
+  var skCur = null;
   skCv.addEventListener("pointerdown", function (e) {
-    skDown = true; skCv.setPointerCapture(e.pointerId); if (skHist.length > 14) skHist.shift(); skHist.push(skCv.toDataURL());
-    var p = skPos(e), sz = +$("skSize").value; sk.lineCap = sk.lineJoin = "round"; sk.lineWidth = skTool === "erase" ? sz * 5 : sz; sk.strokeStyle = skCol;
-    sk.globalCompositeOperation = skTool === "erase" ? "destination-out" : "source-over"; sk.beginPath(); sk.moveTo(p.x, p.y); sk.lineTo(p.x + 0.01, p.y + 0.01); sk.stroke(); skLast = p;
+    skDown = true; skCv.setPointerCapture(e.pointerId); if (skHist.length > 14) skHist.shift(); skHist.push(skState());
+    var p = skPos(e), sz = +$("skSize").value;
+    if (skTool === "line") { skCur = null; skRemoveAt(p); return; }
+    skCur = { c: skCol, w: skTool === "erase" ? sz * 5 : sz, e: skTool === "erase", p: [[Math.round(p.x), Math.round(p.y)]] };
+    skStrokes().push(skCur); skDraw(skCur);
   });
-  skCv.addEventListener("pointermove", function (e) { if (!skDown) return; var p = skPos(e); sk.beginPath(); sk.moveTo(skLast.x, skLast.y); sk.lineTo(p.x, p.y); sk.stroke(); skLast = p; });
-  function skEnd() { if (!skDown) return; skDown = false; skSave(); }
+  skCv.addEventListener("pointermove", function (e) {
+    if (!skDown) return; var p = skPos(e);
+    if (!skCur) { skRemoveAt(p); return; }
+    var last = skCur.p[skCur.p.length - 1]; skCur.p.push([Math.round(p.x), Math.round(p.y)]);
+    skDraw({ c: skCur.c, w: skCur.w, e: skCur.e, p: [last, skCur.p[skCur.p.length - 1]] });
+  });
+  function skEnd() { if (!skDown) return; skDown = false; skCur = null; save(); }
   skCv.addEventListener("pointerup", skEnd); skCv.addEventListener("pointercancel", skEnd);
   Array.prototype.forEach.call(document.querySelectorAll("#sketchPanel [data-t]"), function (b) { b.addEventListener("click", function () { skTool = b.getAttribute("data-t"); Array.prototype.forEach.call(document.querySelectorAll("#sketchPanel [data-t]"), function (x) { x.classList.toggle("on", x === b); }); }); });
   Array.prototype.forEach.call(document.querySelectorAll("#sketchPanel [data-c]"), function (b) { b.style.background = b.getAttribute("data-c"); b.addEventListener("click", function () { skCol = b.getAttribute("data-c"); skTool = "pen"; Array.prototype.forEach.call(document.querySelectorAll("#sketchPanel [data-t]"), function (x) { x.classList.toggle("on", x.getAttribute("data-t") === "pen"); }); Array.prototype.forEach.call(document.querySelectorAll("#sketchPanel [data-c]"), function (x) { x.classList.toggle("on", x === b); }); }); });
-  $("skUndo").addEventListener("click", function () { var u = skHist.pop(); if (!u) return; var im = new Image(); im.onload = function () { sk.globalCompositeOperation = "source-over"; sk.clearRect(0, 0, skCv.width, skCv.height); sk.drawImage(im, 0, 0); skSave(); }; im.src = u; });
-  $("skClear").addEventListener("click", function () { skHist.push(skCv.toDataURL()); sk.clearRect(0, 0, skCv.width, skCv.height); skSave(); });
+  $("skUndo").addEventListener("click", function () { var u = skHist.pop(); if (!u) return; u = JSON.parse(u); S.sketch.img = u.i; S.sketch.strokes = u.s; save(); skLoad(); });
+  $("skClear").addEventListener("click", function () { skHist.push(skState()); S.sketch.img = ""; S.sketch.strokes = []; skBase = null; skPaint(); save(); });
   $("skGuide").addEventListener("click", function () { var on = $("skWrap").classList.toggle("guides"); this.classList.toggle("on", on); });
   $("skDl").addEventListener("click", function () { var o = document.createElement("canvas"); o.width = skCv.width; o.height = skCv.height; var x = o.getContext("2d"); x.fillStyle = "#0d0a14"; x.fillRect(0, 0, o.width, o.height); x.drawImage(skCv, 0, 0); var a = document.createElement("a"); a.download = "PocketTime_sketch.png"; a.href = o.toDataURL("image/png"); a.click(); });
   var skT = 0; $("skNote").value = S.sketch.note || ""; $("skNote").addEventListener("input", function () { clearTimeout(skT); skT = setTimeout(function () { S.sketch.note = $("skNote").value; save(); }, 400); });
@@ -4336,7 +4340,7 @@ body.dragging { cursor: grabbing; user-select: none; -webkit-user-select: none; 
   function fmtH(h) { h = ((h % 24) + 24) % 24; return (h < 10 ? "0" : "") + h + ":00"; }
   function pulsePanel() {
     var d = pSnap(), m = pThink(); $("pSay").textContent = m.t;
-    $("pIntent").value = d.i || ""; $("pNote").value = d.note || "";
+    $("pIntent").value = d.i || ""; $("pDayNote").value = d.note || "";
     Array.prototype.forEach.call($("pMood").children, function (b) { b.classList.toggle("on", +b.getAttribute("data-m") === d.m); });
     var heat = $("pHeat"), k, streak = 0, counting = true; heat.textContent = "";
     for (k = 13; k >= 0; k--) { var dt = new Date(); dt.setDate(dt.getDate() - k); var key = ymd(dt), dd = S.pulse.days[key], sc = dd ? (dd.s || 0) : 0, c = document.createElement("i"); c.style.setProperty("--a", (0.1 + sc / 100 * 0.9).toFixed(2)); c.title = dt.toLocaleDateString([], { month: "short", day: "numeric" }) + (dd ? " \u00b7 " + sc : " \u00b7 no data"); if (k === 0) c.className = "today"; heat.appendChild(c); }
@@ -4349,7 +4353,7 @@ body.dragging { cursor: grabbing; user-select: none; -webkit-user-select: none; 
   }
   var pulseT = 0; function pulseSave() { clearTimeout(pulseT); pulseT = setTimeout(function () { save(); pulseRender(); }, 400); }
   $("pIntent").addEventListener("input", function () { pDay().i = $("pIntent").value.trim(); pulseSave(); });
-  $("pNote").addEventListener("input", function () { pDay().note = $("pNote").value.trim(); pulseSave(); });
+  $("pDayNote").addEventListener("input", function () { pDay().note = $("pDayNote").value.trim(); pulseSave(); });
   $("pMood").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; pDay().m = +b.getAttribute("data-m"); logAct(); save(); pulsePanel(); pulseRender(); });
   $("pulseBtn").addEventListener("click", function () { if (toggle("pulsePanel")) pulsePanel(); });
   pulseRender(); setInterval(function () { if (!document.hidden) pulseRender(); }, 60000);
@@ -4370,6 +4374,44 @@ body.dragging { cursor: grabbing; user-select: none; -webkit-user-select: none; 
   renderHorizon(); alUI(); startWelcome();
   setInterval(function () { tick(false); }, 1000);
   setInterval(function () { sync(true); }, 600000);
+  /* ---------- restore shortcuts, calendar button, pulse, portals, duplicates ---------- */
+  function pickBackup() { $("setBtn").click(); if ($("bkFile").closest(".panel").hidden) $("setBtn").click(); $("bkFile").click(); }
+  $("bkTop").addEventListener("click", function () { $("bkFile").click(); });
+  $("wRestore").addEventListener("click", function (e) { e.stopPropagation(); endWelcome(); pickBackup(); });
+  $("bkFile").addEventListener("change", function () { setTimeout(function () { if (!$("bkAsk").hidden) $("bkAsk").scrollIntoView({ block: "center" }); }, 300); });
+  $("pAddG").addEventListener("click", function (e) {
+    e.stopPropagation();
+    var auto = S.g.on, w = auto ? null : window.open("", "_blank");
+    savePin();
+    var ok = !$("pinDetail").hidden;
+    if (w) { if (ok) { w.opener = null; w.location.href = $("gcal").href; } else w.close(); }
+  });
+  function pulseShow() { document.body.classList.toggle("nopulse", !S.showPulse); $("showPulse").checked = !!S.showPulse; }
+  $("showPulse").addEventListener("change", function () { S.showPulse = this.checked; save(); pulseShow(); });
+  pulseShow();
+  [["Gmail", "mail.google.com"], ["Calendar", "calendar.google.com"], ["Drive", "drive.google.com"], ["YouTube", "youtube.com"], ["WhatsApp", "web.whatsapp.com"], ["GitHub", "github.com"], ["Vercel", "vercel.com"]].forEach(function (x) {
+    var b = pEl("button", "chipb", x[0]); b.type = "button";
+    b.addEventListener("click", function (e) { e.stopPropagation(); pmBulk(["https://" + x[1]]); });
+    $("pmQuick").appendChild(b);
+  });
+  $("dDupe").addEventListener("click", function () {
+    $("bkDl").click();
+    var n = 0;
+    function uniq(list, key, gone) {
+      var seen = {};
+      return (list || []).filter(function (x) { var k = key(x); if (seen[k]) { n++; if (gone) gone(x, seen[k]); return false; } seen[k] = x; return true; });
+    }
+    var j = JSON.stringify;
+    S.pins = uniq(S.pins, function (p) { return j([p.t, p.ts, p.n || "", p.td || []]); }, function (p, kept) { if (p.eid && p.eid !== kept.eid) S.delE.push(p.eid); });
+    S.nts = uniq(S.nts, function (x) { return j([x.t, x.x]); });
+    S.snips = uniq(S.snips, function (x) { return j([x.n, x.x]); });
+    S.habits = uniq(S.habits, function (x) { return j(x.n); }, function (x, kept) { for (var d in x.d) kept.d[d] = x.d[d]; });
+    S.portals = uniq(S.portals, function (x) { return j(x.u); });
+    var seen = {};
+    S.tasks.slice().forEach(function (t) { var k = j([t.t, t.due || "", !!t.done, t.l || ""]); if (seen[k]) { n++; delTask(t); } else seen[k] = 1; });
+    save(); renderPins(); renderTasks(); renderHabits(); renderPortals(); kick();
+    toast(n ? "Removed " + n + " duplicates." : "No exact duplicates found.", 5000);
+  });
 })();
 </script>
 </body>
